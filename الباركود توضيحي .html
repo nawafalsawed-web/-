@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>تأكيد الحضور</title>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ⚙️  لوحة الإعدادات — عدّل كل شي من هنا فقط
+     ════════════════════════════════════════════════════════════════ -->
+<script>
+const CONFIG = {
+  // ── معلومات الحفل ──
+  eventName:   "قمة للمزادات",
+  eventTagline:"احتفالاً بمرور عام على تدشين التطبيق",
+  eventDate:   "أدخل تاريخ الحفل",
+  eventTime:   "٧:٠٠ مساءً",
+  eventVenue:  "برج المملكة، الرياض",
+
+  // ── رابط Google Apps Script (انسخه من خطوة النشر) ──
+  scriptURL:   "ضع_رابط_Apps_Script_هنا",
+
+  // ── روابط الصفحة الثانية ──
+  appStoreURL: "https://apps.apple.com/",          // رابط آب ستور
+  googlePlay:  "https://play.google.com/store",    // رابط قوقل بلاي
+  mapsURL:     "https://www.google.com/maps/search/?api=1&query=%D8%A8%D8%B1%D8%AC+%D8%A7%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6",  // موقع الحفل على الخرائط
+
+  // ── أجندة الحفل ──
+  agenda: [
+    { time: "٧:٠٠", title: "الاستقبال" },
+    { time: "٧:٤٠", title: "الترحيب والجلوس" },
+    { time: "٨:٠٠", title: "الافتتاح" },
+    { time: "٨:٠٥", title: "الفيلم الرئيسي" },
+    { time: "٨:٠٨", title: "كلمة المسؤول الأول" },
+    { time: "٨:١١", title: "عرض الشركاء" },
+    { time: "٨:٢٧", title: "الفقرة الأوركسترالية" },
+    { time: "٨:٣٤", title: "المزاد والجوائز" },
+    { time: "٨:٤٤", title: "الختام" },
+    { time: "٨:٤٥", title: "التفاعل والهدايا" }
+  ]
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg-1:#0c0f1a;
+    --bg-2:#141a2e;
+    --gold:#d4af6a;
+    --gold-soft:#e8cd97;
+    --ink:#f4f1ea;
+    --muted:#9aa2b8;
+    --card:rgba(255,255,255,.045);
+    --line:rgba(212,175,106,.22);
+    --ok:#5fd29a;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{min-height:100%;}
+  body{
+    font-family:"Tajawal",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(212,175,106,.16), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(95,120,210,.14), transparent 60%),
+      linear-gradient(160deg,var(--bg-1),var(--bg-2));
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 18px calc(24px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  /* grain */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.04;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .stage{width:100%;max-width:460px;position:relative;z-index:1;}
+  .screen{display:none;animation:rise .7s cubic-bezier(.2,.8,.2,1) both;}
+  .screen.active{display:block;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:34px 26px 30px;
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+
+  .crest{
+    width:54px;height:54px;margin:0 auto 18px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+    background:radial-gradient(circle at 30% 30%,rgba(212,175,106,.35),rgba(212,175,106,.05));
+    color:var(--gold-soft);font-size:24px;
+    animation:pop .9s .1s both;
+  }
+  .eyebrow{
+    text-align:center;letter-spacing:3px;font-size:.72rem;color:var(--gold);
+    text-transform:uppercase;margin-bottom:10px;font-weight:500;
+  }
+  h1{
+    font-family:"El Messiri",serif;font-weight:700;font-size:1.9rem;
+    text-align:center;line-height:1.3;margin-bottom:8px;
+    background:linear-gradient(180deg,#fff,var(--gold-soft));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .tagline{text-align:center;color:var(--muted);font-size:.98rem;margin-bottom:22px;}
+
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:26px;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-size:.82rem;color:var(--ink);
+    background:rgba(255,255,255,.03);
+  }
+  .pill svg{width:15px;height:15px;color:var(--gold);}
+
+  label{display:block;font-size:.86rem;color:var(--muted);margin:0 4px 7px;}
+  .field{margin-bottom:16px;}
+  input{
+    width:100%;font-family:inherit;font-size:1rem;color:var(--ink);
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;padding:14px 16px;outline:none;
+    transition:border-color .2s,box-shadow .2s,background .2s;
+    text-align:right;
+  }
+  input::placeholder{color:rgba(154,162,184,.6);}
+  input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(212,175,106,.15);
+    background:rgba(255,255,255,.07);
+  }
+  .err{color:#ff8a8a;font-size:.78rem;margin:6px 4px 0;min-height:1em;}
+
+  .btn{
+    width:100%;font-family:"El Messiri",serif;font-weight:600;font-size:1.05rem;
+    color:#1a1405;border:none;border-radius:14px;padding:15px;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    box-shadow:0 12px 30px -10px rgba(212,175,106,.6);
+    transition:transform .15s,box-shadow .2s,filter .2s;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.04);}
+  .btn:active{transform:translateY(0);}
+  .btn[disabled]{opacity:.7;cursor:not-allowed;transform:none;}
+  .spin{
+    width:18px;height:18px;border:2px solid rgba(26,20,5,.35);
+    border-top-color:#1a1405;border-radius:50%;animation:spin .7s linear infinite;display:none;
+  }
+  .btn.loading .spin{display:block;}
+  .btn.loading .lbl{opacity:.7;}
+
+  /* ── الصفحة الثانية ── */
+  .success-mark{
+    width:70px;height:70px;margin:0 auto 18px;border-radius:50%;
+    display:grid;place-items:center;border:2px solid rgba(95,210,154,.4);
+    background:radial-gradient(circle,rgba(95,210,154,.18),transparent);
+    animation:pop .6s both;
+  }
+  .success-mark svg{width:34px;height:34px;color:var(--ok);}
+  .section-title{
+    font-family:"El Messiri",serif;font-weight:600;font-size:1.05rem;
+    color:var(--gold-soft);margin:26px 4px 14px;display:flex;align-items:center;gap:9px;
+  }
+  .section-title::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);}
+
+  .links{display:grid;gap:11px;}
+  .link-btn{
+    display:flex;align-items:center;gap:13px;text-decoration:none;
+    border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+    background:rgba(255,255,255,.04);color:var(--ink);
+    transition:border-color .2s,transform .15s,background .2s;
+  }
+  .link-btn:hover{border-color:var(--gold);transform:translateX(-3px);background:rgba(212,175,106,.07);}
+  .link-btn .ic{
+    width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;
+    background:rgba(212,175,106,.12);color:var(--gold-soft);
+  }
+  .link-btn .ic svg{width:21px;height:21px;}
+  .link-btn .tx{flex:1;}
+  .link-btn .tx b{display:block;font-size:1rem;font-weight:700;}
+  .link-btn .tx span{font-size:.78rem;color:var(--muted);}
+  .link-btn .arrow{color:var(--muted);font-size:1.2rem;}
+  .stores{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .stores .link-btn{flex-direction:column;text-align:center;gap:8px;padding:16px 10px;}
+  .stores .link-btn:hover{transform:translateY(-3px);}
+
+  /* أجندة */
+  .timeline{position:relative;padding-right:8px;}
+  .tl-item{display:flex;gap:14px;padding:12px 0;position:relative;}
+  .tl-time{
+    flex:0 0 56px;font-family:"El Messiri",serif;font-weight:600;
+    color:var(--gold-soft);font-size:1rem;text-align:left;padding-top:1px;
+  }
+  .tl-dot{flex:0 0 auto;position:relative;width:14px;display:flex;justify-content:center;}
+  .tl-dot::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,175,106,.15);margin-top:5px;}
+  .tl-dot::after{content:"";position:absolute;top:18px;bottom:-12px;width:2px;background:linear-gradient(var(--line),transparent);}
+  .tl-item:last-child .tl-dot::after{display:none;}
+  .tl-title{flex:1;font-size:.98rem;padding-top:1px;}
+
+  .foot{text-align:center;color:var(--muted);font-size:.74rem;margin-top:24px;opacity:.7;}
+
+  @keyframes rise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+  @keyframes pop{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .stagger>*{animation:rise .6s both;}
+  .stagger>*:nth-child(1){animation-delay:.05s;}
+  .stagger>*:nth-child(2){animation-delay:.12s;}
+  .stagger>*:nth-child(3){animation-delay:.19s;}
+  .stagger>*:nth-child(4){animation-delay:.26s;}
+  .stagger>*:nth-child(5){animation-delay:.33s;}
+  .stagger>*:nth-child(6){animation-delay:.40s;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ═══════ الشاشة ١: تأكيد الحضور ═══════ -->
+  <section id="screen-confirm" class="screen active">
+    <div class="card stagger">
+      <div class="crest">✦</div>
+      <p class="eyebrow" id="eyebrow">الذكرى الأولى للتدشين</p>
+      <h1 id="ev-name">اسم الحفل</h1>
+      <p class="tagline" id="ev-tag">أهلاً وسهلاً</p>
+
+      <div class="meta" id="ev-meta"></div>
+
+      <div class="field">
+        <label for="name">الاسم الكامل</label>
+        <input id="name" type="text" inputmode="text" placeholder="اكتب اسمك" autocomplete="name" />
+        <div class="err" id="err-name"></div>
+      </div>
+
+      <div class="field">
+        <label for="title">المسمى الوظيفي</label>
+        <input id="title" type="text" inputmode="text" placeholder="مثال: مدير تسويق" autocomplete="organization-title" />
+        <div class="err" id="err-title"></div>
+      </div>
+
+      <div class="field">
+        <label for="company">الشركة / الجهة</label>
+        <input id="company" type="text" inputmode="text" placeholder="اسم الشركة" autocomplete="organization" />
+        <div class="err" id="err-company"></div>
+      </div>
+
+      <div class="field">
+        <label for="phone">رقم الجوال</label>
+        <input id="phone" type="tel" inputmode="numeric" placeholder="05XXXXXXXX" autocomplete="tel" />
+        <div class="err" id="err-phone"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" type="email" inputmode="email" placeholder="name@email.com" autocomplete="email" dir="ltr" style="text-align:left;" />
+        <div class="err" id="err-email"></div>
+      </div>
+
+      <button class="btn" id="submitBtn" onclick="confirmAttendance()">
+        <span class="spin"></span>
+        <span class="lbl">أكّد حضوري</span>
+      </button>
+    </div>
+    <p class="foot">بياناتك تُستخدم لتنظيم الحضور فقط.</p>
+  </section>
+
+  <!-- ═══════ الشاشة ٢: التفاصيل ═══════ -->
+  <section id="screen-details" class="screen">
+    <div class="card">
+      <div class="success-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h1 style="font-size:1.6rem;">تم تأكيد حضورك ✦</h1>
+      <p class="tagline" id="welcome-name">نشوفك في الحفل!</p>
+
+      <div class="stagger">
+        <div>
+          <div class="section-title">حمّل التطبيق</div>
+          <div class="stores">
+            <a class="link-btn" id="lnk-apple" target="_blank" rel="noopener">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 1.7c0 1.1-.4 2.1-1.2 2.9-.8.9-1.9 1.5-3 1.4-.1-1 .4-2.1 1.1-2.8.8-.9 2-1.5 3.1-1.5zM20.6 17c-.5 1.2-.8 1.7-1.4 2.7-.9 1.4-2.2 3.1-3.8 3.1-1.4 0-1.8-.9-3.7-.9s-2.4.9-3.7.9c-1.6 0-2.8-1.5-3.7-2.9C1.3 16.6.6 11.4 2.9 8.7c.9-1.1 2.2-1.7 3.5-1.7 1.4 0 2.3.9 3.5.9 1.1 0 1.8-.9 3.5-.9 1.2 0 2.5.7 3.4 1.8-3 1.6-2.5 5.9.3 7.2z"/></svg></span>
+              <span class="tx"><b>App Store</b><span>iPhone / iPad</span></span>
+            </a>
+            <a class="link-btn" id="lnk-google" target="_blank" rel="noopener">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3c-.3.3-.5.7-.5 1.3v16.8c0 .6.2 1 .5 1.3l.1.1L13 12.1v-.2L3.7 2.2l-.1.1zM16.3 15.3 13.3 12.3v-.6l3-3 .1.1 3.6 2c1 .6 1 1.6 0 2.2l-3.7 2.3zM13.3 12.6l3 3-9.4 5.3c-.4.2-.7.2-1 0l7.4-8.3zM6.9 3.4c.3-.2.6-.2 1 0l9.4 5.3-3 3-7.4-8.3z"/></svg></span>
+              <span class="tx"><b>Google Play</b><span>Android</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">موقع الحفل</div>
+          <div class="links">
+            <a class="link-btn" id="lnk-map" target="_blank" rel="noopener">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <span class="tx"><b>الوصول للمكان</b><span>افتح الخريطة للوصول</span></span>
+              <span class="arrow">‹</span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">أجندة الحفل</div>
+          <div class="timeline" id="agenda"></div>
+        </div>
+      </div>
+    </div>
+    <p class="foot" id="foot-date"></p>
+  </section>
+
+</div>
+
+<script>
+/* ملء المحتوى من CONFIG */
+(function(){
+  document.getElementById('ev-name').textContent = CONFIG.eventName;
+  document.getElementById('ev-tag').textContent  = CONFIG.eventTagline;
+  document.title = "تأكيد الحضور — " + CONFIG.eventName;
+
+  const ic = {
+    date:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    place:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+  };
+  document.getElementById('ev-meta').innerHTML =
+    `<span class="pill">${ic.date}${CONFIG.eventDate}</span>`+
+    `<span class="pill">${ic.time}${CONFIG.eventTime}</span>`+
+    `<span class="pill">${ic.place}${CONFIG.eventVenue}</span>`;
+
+  document.getElementById('lnk-apple').href  = CONFIG.appStoreURL;
+  document.getElementById('lnk-google').href = CONFIG.googlePlay;
+  document.getElementById('lnk-map').href    = CONFIG.mapsURL;
+  document.getElementById('foot-date').textContent = CONFIG.eventDate + " — " + CONFIG.eventVenue;
+
+  document.getElementById('agenda').innerHTML = CONFIG.agenda.map(a=>
+    `<div class="tl-item"><div class="tl-time">${a.time}</div><div class="tl-dot"></div><div class="tl-title">${a.title}</div></div>`
+  ).join('');
+})();
+
+function clean(s){return (s||'').trim();}
+function showErr(id,msg){document.getElementById(id).textContent=msg||'';}
+
+function confirmAttendance(){
+  const name    = clean(document.getElementById('name').value);
+  const title   = clean(document.getElementById('title').value);
+  const company = clean(document.getElementById('company').value);
+  const phone   = clean(document.getElementById('phone').value);
+  const email   = clean(document.getElementById('email').value);
+  let ok = true;
+  ['err-name','err-title','err-company','err-phone','err-email'].forEach(id=>showErr(id));
+
+  if(name.length < 2){ showErr('err-name','رجاءً اكتب اسمك'); ok=false; }
+  if(title.length < 2){ showErr('err-title','رجاءً اكتب المسمى الوظيفي'); ok=false; }
+  if(company.length < 2){ showErr('err-company','رجاءً اكتب اسم الشركة'); ok=false; }
+  const digits = phone.replace(/\D/g,'');
+  if(digits.length < 9){ showErr('err-phone','رقم الجوال غير صحيح'); ok=false; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('err-email','البريد الإلكتروني غير صحيح'); ok=false; }
+  if(!ok) return;
+
+  const btn = document.getElementById('submitBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  const proceed = ()=>{
+    document.getElementById('welcome-name').textContent = 'يسعدنا حضورك يا ' + name.split(' ')[0] + ' ✦';
+    document.getElementById('screen-confirm').classList.remove('active');
+    document.getElementById('screen-details').classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+
+  // إرسال البيانات لـ Google Apps Script (fire-and-forget)
+  if(CONFIG.scriptURL && CONFIG.scriptURL.indexOf('http')===0){
+    const body = new URLSearchParams({name:name, title:title, company:company, phone:phone, email:email});
+    fetch(CONFIG.scriptURL, {method:'POST', mode:'no-cors', body:body})
+      .then(proceed).catch(proceed);
+    // ضمان عدم تعليق الضيف لو تأخّرت الشبكة
+    setTimeout(()=>{ if(!document.getElementById('screen-details').classList.contains('active')) proceed(); }, 2500);
+  } else {
+    setTimeout(proceed, 500); // وضع تجريبي بدون رابط
+  }
+}
+</script>
+</body>
+</html>
